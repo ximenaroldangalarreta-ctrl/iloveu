@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>if(window.parent!==window)document.documentElement.classList.add('embed')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi corazón hace tung tung</title>
 <style>
@@ -92,6 +93,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "MiLetra",syst
   @keyframes pump2{0%,100%{transform:rotate(3deg) scale(1)}15%{transform:rotate(3deg) scale(1.08)}}
   .open .tung,.tw,.hamster .ph,.env button,.clk svg{animation:none}.flyer{display:none}
 }
+.embed .cover{display:none}
 </style>
 </head>
 <body>
@@ -235,7 +237,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "MiLetra",syst
   bursts.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
 
   document.getElementById('openBtn').addEventListener('click', () => {
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
+    try { ctx = (() => { try { if (window.parent !== window && window.parent.__audioCtx) return window.parent.__audioCtx; } catch (e) {} return new (window.AudioContext || window.webkitAudioContext)(); })(); ctx.resume(); } catch (e) { ctx = null; }
     body.classList.add('open');
     setTimeout(beat, 700);
   }, { once: true });
@@ -246,6 +248,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "MiLetra",syst
     muteBtn.setAttribute('aria-pressed', String(muted));
     if (!muted && ctx) ctx.resume().catch(() => {});
   });
+  if (document.documentElement.classList.contains('embed')) document.getElementById('openBtn').click();
 }
 </script>
 </body>

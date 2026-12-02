@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>if(window.parent!==window)document.documentElement.classList.add('embed')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Día 9</title>
 <style>
@@ -73,6 +74,7 @@ h1 span:nth-child(2){transform:rotate(-2deg)}h1 span:nth-child(3){transform:rota
   -webkit-text-stroke:.4px #fff;box-shadow:0 4px 0 var(--deep);opacity:0;pointer-events:none;transition:opacity .6s}
 .done .again{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.flame,.fi,.halo,.env button,.clk svg,.yell h1 span,.hb p span+span{animation:none}.party .cake{animation:none}}
+.embed .cover{display:none}
 </style>
 </head>
 <body>
@@ -267,7 +269,7 @@ h1 span:nth-child(2){transform:rotate(-2deg)}h1 span:nth-child(3){transform:rota
   });
 
   document.getElementById('openBtn').addEventListener('click', () => {
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
+    try { ctx = (() => { try { if (window.parent !== window && window.parent.__audioCtx) return window.parent.__audioCtx; } catch (e) {} return new (window.AudioContext || window.webkitAudioContext)(); })(); ctx.resume(); } catch (e) { ctx = null; }
     body.classList.add('open', 'yell');
     listen();
   }, { once: true });
@@ -275,6 +277,7 @@ h1 span:nth-child(2){transform:rotate(-2deg)}h1 span:nth-child(3){transform:rota
     muted = !muted; muteBtn.textContent = muted ? 'sonido: no' : 'sonido: sí';
     muteBtn.setAttribute('aria-pressed', String(muted)); if (!muted && ctx) ctx.resume().catch(() => {});
   });
+  if (document.documentElement.classList.contains('embed')) document.getElementById('openBtn').click();
 }
 </script>
 </body>

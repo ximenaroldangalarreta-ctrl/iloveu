@@ -37,6 +37,7 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
 .w.today .pane,.w.opened .pane{filter:drop-shadow(0 0 8px #ffd35c) brightness(1.08)}
 .num{font:400 22px "MiLetra",sans-serif;fill:#fff;stroke:#fff;stroke-width:.6;text-anchor:middle;dominant-baseline:central;paint-order:stroke}
 .mint{transform-box:fill-box;transform-origin:50% 50%}
+.mintw{transform-box:fill-box;transform-origin:50% 50%}
 .mint{animation:spin 10s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .door{transform-box:fill-box;transform-origin:0 50%;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
@@ -54,7 +55,18 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
 .sheet.on~.back{display:block}
 .back:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .soon{height:100%;display:grid;place-items:center;text-align:center;padding:24px;font-size:clamp(26px,7vw,40px);-webkit-text-stroke:.8px currentColor;color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.w.today .pd,.w.today .door,.mint,.g{animation:none}.g{opacity:1}.sheet.on{animation:none}}
+.cover{position:fixed;inset:0;display:grid;place-items:center;z-index:20;background:#fdf9f1;transition:opacity .6s,visibility .6s}
+.open .cover{opacity:0;visibility:hidden}
+.env{position:relative;display:grid;justify-items:center}
+.env button{background:none;border:0;padding:0;cursor:pointer;width:min(56vw,240px);animation:nudge 1.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.env button svg{width:100%;height:auto;display:block;overflow:visible;filter:drop-shadow(0 12px 18px rgba(120,20,70,.25))}
+.env button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@keyframes nudge{50%{transform:scale(1.06)}}
+.clk{position:absolute;right:-10%;top:-52%;z-index:2;display:grid;justify-items:center;pointer-events:none}
+.clk p{margin:0;padding:4px 16px 2px;background:#fff;border-radius:12px;box-shadow:0 3px 8px rgba(120,20,70,.25);transform:rotate(4deg);font-size:24px;color:var(--deep);-webkit-text-stroke:.8px var(--deep)}
+.clk svg{width:48px;height:34px;margin-left:-40px;margin-top:-2px;overflow:visible;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-4px,6px)}}
+@media (prefers-reduced-motion:reduce){.env button,.clk svg{animation:none}.w.today .pd,.w.today .door,.mint,.g{animation:none}.g{opacity:1}.sheet.on{animation:none}}
 </style>
 </head>
 <body>
@@ -98,14 +110,12 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
     <use href="#candy" x="191" y="66" width="18" height="18"/><use href="#candy" x="250" y="126" width="18" height="18"/><use href="#candy" x="306" y="182" width="18" height="18"/><use href="#candy" x="362" y="236" width="18" height="18"/></g>
 
   <!-- caramelo de menta y DICIEMBRE -->
-  <g class="mint">
+  <g transform="translate(200 186) scale(1.55) translate(-200 -158)"><g class="mint">
     <circle cx="200" cy="158" r="24" fill="#fff" stroke="#f3c1cf" stroke-width="2.5"/>
     <g fill="#d8283d"><path d="M200 158 L200 136 A22 22 0 0 1 216 143Z"/><path d="M200 158 L222 158 A22 22 0 0 1 216 173Z"/><path d="M200 158 L200 180 A22 22 0 0 1 184 173Z"/><path d="M200 158 L178 158 A22 22 0 0 1 184 143Z"/></g>
     <circle cx="200" cy="158" r="5" fill="#fff"/>
-  </g>
-  <rect x="108" y="196" width="184" height="40" rx="20" fill="#fff"/>
-  <path d="M120 236 q6 10 12 0 M176 236 q6 12 12 0 M232 236 q6 9 12 0 M272 236 q5 8 10 0" fill="#fff"/>
-  <text x="200" y="218" text-anchor="middle" dominant-baseline="central" style="font:400 30px MiLetra,sans-serif;fill:#d8283d;stroke:#d8283d;stroke-width:.8;letter-spacing:2px">DICIEMBRE</text>
+  </g></g>
+
 
   <!-- ventanas: días 2 a 8 (JS) -->
   <g id="wins"></g>
@@ -139,9 +149,25 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
 </main>
 <p class="hint" id="hint">toca la ventana de hoy</p>
 <div class="toast" id="toast" role="status"></div>
+<div class="cover" id="cover">
+  <div class="env">
+    <div class="clk" aria-hidden="true"><p>click</p>
+      <svg viewBox="0 0 60 40"><path d="M50 3 C46 18 34 26 16 30" fill="none" stroke="#b82e74" stroke-width="3.2" stroke-linecap="round"/><path d="M24 22 L14 31 L26 35" fill="none" stroke="#b82e74" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <button id="openBtn" type="button" aria-label="Abrir la carta">
+      <svg viewBox="0 0 130 92" aria-hidden="true">
+        <rect x="4" y="8" width="112" height="76" rx="6" fill="#fff" stroke="#b82e74" stroke-width="3"/>
+        <path d="M6 12 L60 52 L114 12" fill="none" stroke="#b82e74" stroke-width="3" stroke-linejoin="round"/>
+        <use href="#heartS" x="50" y="42" width="20" height="18" fill="#e0559a"/>
+        <use href="#spk" x="108" y="-2" width="22" height="22" fill="#e0559a"/>
+        <use href="#spk" x="-2" y="70" width="14" height="14" fill="#e0559a"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
 
 <div class="sheet" id="sheet"></div>
-<button class="back" id="back" type="button">volver a la casita</button>
+<button class="back" id="back" type="button">volver</button>
 
 <script>
 {
@@ -207,6 +233,10 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
     const d = w.dataset.day;
     if (!opened.includes(d)) { opened.push(d); save(); }
     paint();
+  document.getElementById('openBtn').addEventListener('click', () => {
+    try { window.__audioCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__audioCtx.resume(); } catch (e) {}
+    document.body.classList.add('open');
+  }, { once: true });
     setTimeout(() => show(d), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
   };
   ws.forEach(w => {
@@ -215,6 +245,10 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
   });
 
   paint();
+  document.getElementById('openBtn').addEventListener('click', () => {
+    try { window.__audioCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__audioCtx.resume(); } catch (e) {}
+    document.body.classList.add('open');
+  }, { once: true });
 
   // nieve
   const cv = document.getElementById('snow'), cx = cv.getContext('2d');
