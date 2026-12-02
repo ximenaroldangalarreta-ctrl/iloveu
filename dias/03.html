@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierno y chistoso
+   IDEA: la tarjeta del pug; su potito-corazón late y sale hacia la pantalla brillando en rosado
+   PICTURE: la tarjeta centrada, el corazón recortado de la misma foto latiendo encima
+   COLOUR and TYPE: crema, rosa chicle con brillo; su letra a mano
+   LAYOUT: sobre con "click" primero, luego la tarjeta sola en el centro */
+@font-face{font-family:"MiLetra";src:url(../fonts/MiLetra.ttf) format("truetype");font-display:swap}
+:root{color-scheme:light;--bg:#fff;--ink:#8c1f4c;--pink:#e8618c;--deep:#b8285c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.4 "MiLetra",system-ui,sans-serif;overflow:hidden;display:grid;place-items:center}
+.stage{width:100%;height:100%;display:grid;place-items:center;padding:12px}
+.card{width:min(96vw,calc(86vh * 1.3),760px);transform:scale(.6);opacity:0;transition:transform .9s cubic-bezier(.2,1.4,.4,1),opacity .5s}
+.open .card{transform:scale(1);opacity:1}
+.card svg{display:block;width:100%;height:auto;overflow:visible}
+.big{font:700 300px "Fredoka",system-ui,sans-serif;fill:#8a4a2c;text-anchor:middle}
+.hb{transform-box:fill-box;transform-origin:50% 55%;cursor:pointer}
+.beat .hb{animation:pump var(--dur,1s) cubic-bezier(.3,0,.3,1)}
+@keyframes pump{0%{transform:scale(1)}10%{transform:scale(1.42) translateY(-2%)}22%{transform:scale(1.06)}34%{transform:scale(1.3) translateY(-1%)}60%,100%{transform:scale(1)}}
+.glow{opacity:0}
+.blush{opacity:0}
+.beat .blush{animation:bl var(--dur,1s) ease-out}
+@keyframes bl{10%{opacity:.55}22%{opacity:.15}34%{opacity:.45}70%,100%{opacity:0}}
+.beat .glow{animation:gl var(--dur,1s) ease-out}
+@keyframes gl{0%{opacity:.25}10%{opacity:1}22%{opacity:.4}34%{opacity:.9}70%,100%{opacity:.25}}
+.flyer{position:fixed;left:0;top:0;width:22px;height:22px;pointer-events:none;animation:fly 1.3s ease-out forwards;z-index:5}
+@keyframes fly{from{opacity:1;transform:translate(-50%,-50%) scale(.4)}to{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--s)) rotate(var(--r))}}
+.cover{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:var(--bg);transition:opacity .6s,visibility .6s}
+.open .cover{opacity:0;visibility:hidden}
+.env{position:relative;display:grid;justify-items:center}
+.env button{background:none;border:0;padding:0;cursor:pointer;width:min(56vw,240px);animation:nudge 1.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.env button svg{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 18px rgba(120,20,70,.25))}
+.env button:focus-visible,.mute:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@keyframes nudge{50%{transform:scale(1.06)}}
+.clk{position:absolute;right:-10%;top:-52%;z-index:2;display:grid;justify-items:center;pointer-events:none}
+.clk p{margin:0;padding:4px 16px 2px;background:#fff;border-radius:12px;box-shadow:0 3px 8px rgba(120,20,70,.25);transform:rotate(4deg);font-size:24px;color:var(--deep);-webkit-text-stroke:.8px var(--deep)}
+.clk svg{width:48px;height:34px;margin-left:-40px;margin-top:-2px;overflow:visible;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-4px,6px)}}
+.mute{position:fixed;right:14px;top:14px;z-index:6;font:inherit;font-size:17px;color:var(--ink);background:#fff9;border:1.5px solid currentColor;border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer;opacity:0;transition:opacity .6s .8s}
+.open .mute{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  @keyframes pump{0%,100%{transform:scale(1)}15%{transform:scale(1.1)}}
+  .env button,.clk svg{animation:none}.flyer{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="spk" viewBox="-10 -10 20 20"><path d="M0 -10 C.8 -2 2 -.8 10 0 C2 .8 .8 2 0 10 C-.8 2 -2 .8 -10 0 C-2 -.8 -.8 -2 0 -10Z"/></symbol>
+  <symbol id="heartS" viewBox="0 0 24 22"><path d="M12 20.5 C3.5 14 1 10 1 6.3 A5.4 5.4 0 0 1 12 4.6 A5.4 5.4 0 0 1 23 6.3 C23 10 20.5 14 12 20.5Z"/></symbol>
+</svg>
+
+<div class="stage" id="stage">
+  <div class="card">
+    <svg viewBox="0 0 780 600" role="img" aria-label="I love you: un pug de cumpleaños de espaldas cuyo potito es un corazón que late">
+      <defs>
+        <filter id="blur" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="16"/></filter>
+        <radialGradient id="butt" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#fffaf1"/><stop offset=".65" stop-color="#f7ead6"/><stop offset="1" stop-color="#e6c79f"/></radialGradient>
+        <path id="hp" d="M290 472 C276 448 248 438 223 440 C200 442 190 458 191 480 C192 520 215 552 243 577 C262 592 280 600 288 604 C300 599 316 590 333 577 C364 553 389 523 391 489 C393 458 382 436 360 435 C333 433 303 446 290 472Z"/>
+      </defs>
+      <text class="big" x="92" y="440">I</text>
+      <text class="big" x="690" y="440">U</text>
+      <g transform="translate(22 -110)">
+        <image href="img/pug.webp" x="148" y="142" width="431" height="540"/>
+        <g class="hb" id="hb">
+          <use class="glow" href="#hp" fill="#ff4fa0" filter="url(#blur)"/>
+          <use href="#hp" fill="url(#butt)" stroke="#9a6a44" stroke-width="3"/>
+          <use class="blush" href="#hp" fill="#ff7ab3"/>
+          <path d="M290 478 C287 520 288 565 288 600" fill="none" stroke="#b98a5e" stroke-width="2.5"/>
+          <path d="M208 466 C202 492 212 522 234 546 M374 462 C380 488 372 516 350 540" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="cover" id="cover">
+  <div class="env">
+    <div class="clk" aria-hidden="true"><p>click</p>
+      <svg viewBox="0 0 60 40"><path d="M50 3 C46 18 34 26 16 30" fill="none" stroke="#b82e74" stroke-width="3.2" stroke-linecap="round"/><path d="M24 22 L14 31 L26 35" fill="none" stroke="#b82e74" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <button id="openBtn" type="button" aria-label="Abrir la sorpresa">
+      <svg viewBox="0 0 130 92" aria-hidden="true">
+        <rect x="4" y="8" width="112" height="76" rx="6" fill="#fff" stroke="#b82e74" stroke-width="3"/>
+        <path d="M6 12 L60 52 L114 12" fill="none" stroke="#b82e74" stroke-width="3" stroke-linejoin="round"/>
+        <use href="#heartS" x="50" y="42" width="20" height="18" fill="#e0559a"/>
+        <use href="#spk" x="108" y="-2" width="22" height="22" fill="#e0559a"/>
+        <use href="#spk" x="-2" y="70" width="14" height="14" fill="#e0559a"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<button class="mute" id="mute" type="button" aria-pressed="false">sonido: sí</button>
+
+<script>
+{
+  const body = document.body, stage = document.getElementById('stage'), hb = document.getElementById('hb'), muteBtn = document.getElementById('mute');
+  let ctx = null, muted = false, period = 1100, boost = 0;
+  const thump = (t, vol) => {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 180;
+    o.type = 'sine'; o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + .14);
+    o2.type = 'triangle'; o2.frequency.setValueAtTime(150, t); o2.frequency.exponentialRampToValueAtTime(60, t + .08);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + .22);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination);
+    o.start(t); o2.start(t); o.stop(t + .3); o2.stop(t + .3);
+  };
+  const shapes = [['heartS', '#e8618c', '0 0 24 22'], ['spk', '#ff8cc0', '-10 -10 20 20'], ['spk', '#fff', '-10 -10 20 20'], ['heartS', '#ff4fa0', '0 0 24 22']];
+  const fly = n => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = hb.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
+      const [id, c, vb] = shapes[(Math.random() * shapes.length) | 0];
+      const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      el.setAttribute('class', 'flyer'); el.setAttribute('viewBox', vb); el.innerHTML = `<use href="#${id}" fill="${c}"/>`;
+      el.style.left = (r.left + r.width * (.2 + Math.random() * .6)) + 'px';
+      el.style.top = (r.top + r.height * (.2 + Math.random() * .6)) + 'px';
+      const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 130;
+      el.style.setProperty('--dx', Math.cos(a) * d + 'px'); el.style.setProperty('--dy', Math.sin(a) * d - 30 + 'px');
+      el.style.setProperty('--s', (1.2 + Math.random() * 1.8).toFixed(2)); el.style.setProperty('--r', (Math.random() * 90 - 45 | 0) + 'deg');
+      document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+    }
+  };
+  const beat = () => {
+    const p = Math.max(420, period - boost * 140);
+    stage.style.setProperty('--dur', Math.min(1, p / 1000) + 's');
+    stage.classList.remove('beat'); void stage.offsetWidth; stage.classList.add('beat');
+    if (ctx && !muted) { const t = ctx.currentTime + .01; thump(t, .9); thump(t + Math.min(.27, p / 3300), .6); }
+    fly(4 + boost);
+    if (boost > 0) boost = Math.max(0, boost - .3);
+    setTimeout(beat, p);
+  };
+  hb.addEventListener('click', () => { boost = Math.min(5, boost + 1); fly(8); });
+  document.getElementById('openBtn').addEventListener('click', () => {
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
+    body.classList.add('open'); setTimeout(beat, 700);
+  }, { once: true });
+  muteBtn.addEventListener('click', () => {
+    muted = !muted; muteBtn.textContent = muted ? 'sonido: no' : 'sonido: sí';
+    muteBtn.setAttribute('aria-pressed', String(muted)); if (!muted && ctx) ctx.resume().catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

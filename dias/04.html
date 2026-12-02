@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Día 4</title>
+<style>
+/* VOICE: chistoso, travieso
+   IDEA: el gatito con gorrito te lanza el queque a la cara: splat de crema en la pantalla
+   PICTURE: el gato con su torta; la torta vuela hacia ti y la crema cubre la pantalla y chorrea
+   COLOUR and TYPE: blanco, crema, chispas de colores; su letra a mano
+   LAYOUT: "próximamente" arriba, gato al centro, pista abajo */
+@font-face{font-family:"MiLetra";src:url(../fonts/MiLetra.ttf) format("truetype");font-display:swap}
+:root{color-scheme:light;--ink:#8c1f4c;--pink:#e8618c;--deep:#b8285c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#fff;color:var(--ink);font:18px/1.3 "MiLetra",system-ui,sans-serif;overflow:hidden}
+.stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:14px 10px}
+h1{margin:0;font-weight:400;font-size:clamp(40px,12vw,72px);line-height:1;color:var(--pink);-webkit-text-stroke:2px var(--pink);text-shadow:0 4px 0 #fbd3e1}
+h1 span{display:inline-block;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{50%{transform:translateY(-6px)}}
+.scene{width:min(92vw,calc(70vh * .91),520px)}
+.scene svg{display:block;width:100%;height:auto;overflow:visible}
+.cat{transform-box:fill-box;transform-origin:70% 90%}
+.throw .cat{animation:lunge .7s ease-out}
+@keyframes lunge{0%{transform:none}30%{transform:rotate(4deg) translateX(10px)}55%{transform:rotate(-6deg) translateX(-18px)}100%{transform:none}}
+.cake{cursor:pointer;transition:opacity .6s}
+.cake.gone{opacity:0;transition:none}
+.hint{margin:0;font-size:clamp(18px,4.6vw,24px);-webkit-text-stroke:.5px currentColor;transition:opacity .4s}
+.flying{position:fixed;z-index:5;pointer-events:none;will-change:transform}
+.splat{position:fixed;inset:0;z-index:6;pointer-events:none;display:none}
+.splat.on{display:block}
+.splat svg{width:100%;height:100%;display:block}
+.blob{transform-box:fill-box;transform-origin:50% 50%}
+.splat.on .blob{animation:hit .25s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hit{from{transform:scale(.2)}}
+.drip{transform-box:fill-box;transform-origin:50% 0}
+.splat.on .drip{animation:drip 2.4s ease-in forwards}
+@keyframes drip{from{transform:scaleY(.1)}to{transform:scaleY(1)}}
+.splat.slide{transition:transform 1.6s ease-in,opacity 1.6s ease-in;transform:translateY(40%);opacity:0}
+.splat p{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) rotate(-8deg);margin:0;font-size:clamp(48px,14vw,96px);color:var(--pink);-webkit-text-stroke:2px var(--pink);text-shadow:0 4px 0 #fff}
+.cover{position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:#fff;transition:opacity .6s,visibility .6s}
+.open .cover{opacity:0;visibility:hidden}
+.env{position:relative;display:grid;justify-items:center}
+.env button{background:none;border:0;padding:0;cursor:pointer;width:min(56vw,240px);animation:nudge 1.4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.env button svg{width:100%;height:auto;display:block;filter:drop-shadow(0 12px 18px rgba(120,20,70,.25))}
+.env button:focus-visible,.mute:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@keyframes nudge{50%{transform:scale(1.06)}}
+.clk{position:absolute;right:-10%;top:-52%;z-index:2;display:grid;justify-items:center;pointer-events:none}
+.clk p{margin:0;padding:4px 16px 2px;background:#fff;border-radius:12px;box-shadow:0 3px 8px rgba(120,20,70,.25);transform:rotate(4deg);font-size:24px;color:var(--deep);-webkit-text-stroke:.8px var(--deep)}
+.clk svg{width:48px;height:34px;margin-left:-40px;margin-top:-2px;overflow:visible;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-4px,6px)}}
+.mute{position:fixed;right:14px;top:14px;z-index:7;font:inherit;font-size:17px;color:var(--ink);background:#fff9;border:1.5px solid currentColor;border-radius:999px;padding:6px 16px;min-height:44px;cursor:pointer;opacity:0;transition:opacity .6s .8s}
+.open .mute{opacity:1}
+@media (prefers-reduced-motion:reduce){h1 span,.env button,.clk svg{animation:none}.throw .cat{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="spk" viewBox="-10 -10 20 20"><path d="M0 -10 C.8 -2 2 -.8 10 0 C2 .8 .8 2 0 10 C-.8 2 -2 .8 -10 0 C-2 -.8 -.8 -2 0 -10Z"/></symbol>
+  <symbol id="heartS" viewBox="0 0 24 22"><path d="M12 20.5 C3.5 14 1 10 1 6.3 A5.4 5.4 0 0 1 12 4.6 A5.4 5.4 0 0 1 23 6.3 C23 10 20.5 14 12 20.5Z"/></symbol>
+</svg>
+
+<div class="stage">
+  <h1 id="title" aria-label="próximamente"></h1>
+  <div class="scene">
+    <svg viewBox="0 220 675 740" role="img" aria-label="Un gatito con gorrito de fiesta sosteniendo una torta con velitas">
+      <g class="cat"><image id="base" href="img/catcake.webp" width="675" height="1200"/></g>
+      <g class="cake" id="cake"><rect id="cakeImg" x="38" y="425" width="473" height="429" fill="transparent"/></g>
+    </svg>
+  </div>
+  <p class="hint" id="hint">toca el queque</p>
+</div>
+
+<div class="splat" id="splat" aria-hidden="true">
+  <svg viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+    <g class="blob">
+      <path d="M200 150 C240 120 300 150 300 190 C340 170 380 210 360 250 C400 270 395 330 350 340 C380 380 350 430 300 420 C300 470 240 490 210 460 C180 500 110 480 120 430 C70 450 30 400 60 360 C10 340 15 280 60 270 C30 230 70 180 120 200 C120 150 170 130 200 150Z" fill="#fff8ec" stroke="#f1e2c8" stroke-width="4"/>
+      <path d="M150 230 C190 200 250 220 260 260 C290 280 270 330 230 330 C200 360 150 340 150 300 C120 290 120 245 150 230Z" fill="#fffdf8"/>
+      <g id="sprinkles"></g>
+    </g>
+    <g fill="#fff8ec" stroke="#f1e2c8" stroke-width="3">
+      <path class="drip" d="M118 420 C118 470 108 520 112 560 C114 585 132 585 134 560 C138 520 128 470 132 420Z" style="animation-delay:.1s"/>
+      <path class="drip" d="M206 450 C206 520 196 600 200 650 C202 680 222 680 224 650 C228 600 220 520 222 450Z" style="animation-delay:.3s"/>
+      <path class="drip" d="M296 410 C296 450 290 490 292 520 C294 540 310 540 312 520 C314 490 308 450 312 410Z"/>
+      <path class="drip" d="M350 330 C352 360 346 390 348 410 C350 425 362 425 364 410 C366 390 360 360 362 330Z" style="animation-delay:.5s"/>
+      <path class="drip" d="M64 350 C64 380 58 410 60 430 C62 444 76 444 78 430 C80 410 74 380 78 350Z" style="animation-delay:.2s"/>
+    </g>
+  </svg>
+  <p>splat!</p>
+</div>
+
+<div class="cover" id="cover">
+  <div class="env">
+    <div class="clk" aria-hidden="true"><p>click</p>
+      <svg viewBox="0 0 60 40"><path d="M50 3 C46 18 34 26 16 30" fill="none" stroke="#b82e74" stroke-width="3.2" stroke-linecap="round"/><path d="M24 22 L14 31 L26 35" fill="none" stroke="#b82e74" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <button id="openBtn" type="button" aria-label="Abrir la sorpresa">
+      <svg viewBox="0 0 130 92" aria-hidden="true">
+        <rect x="4" y="8" width="112" height="76" rx="6" fill="#fff" stroke="#b82e74" stroke-width="3"/>
+        <path d="M6 12 L60 52 L114 12" fill="none" stroke="#b82e74" stroke-width="3" stroke-linejoin="round"/>
+        <use href="#heartS" x="50" y="42" width="20" height="18" fill="#e0559a"/>
+        <use href="#spk" x="108" y="-2" width="22" height="22" fill="#e0559a"/>
+        <use href="#spk" x="-2" y="70" width="14" height="14" fill="#e0559a"/>
+      </svg>
+    </button>
+  </div>
+</div>
+<button class="mute" id="mute" type="button" aria-pressed="false">sonido: sí</button>
+
+<script>
+{
+  const body = document.body, cake = document.getElementById('cake'), splat = document.getElementById('splat'), hint = document.getElementById('hint'), muteBtn = document.getElementById('mute');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ctx = null, muted = false, busy = false;
+  new Image().src = 'img/cat.webp'; new Image().src = 'img/cake.webp';
+
+  document.getElementById('title').innerHTML = [...'próximamente'].map((c, i) => `<span style="animation-delay:${(i * .08).toFixed(2)}s" aria-hidden="true">${c}</span>`).join('');
+
+  // chispas de colores en la crema
+  const COLS = ['#ff3d8b', '#ffc21a', '#2fc9a0', '#9b6bff', '#ff7a3d', '#3fa9f5'];
+  let sp = '';
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 140, x = 210 + Math.cos(a) * r, y = 300 + Math.sin(a) * r * 1.1;
+    sp += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="10" height="3.4" rx="1.7" fill="${COLS[i % COLS.length]}" transform="rotate(${(Math.random() * 180) | 0} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  document.getElementById('sprinkles').innerHTML = sp;
+
+  const noise = (t, dur, freq, type, vol) => {
+    const len = Math.ceil(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+    const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = buf; f.type = type; f.frequency.value = freq; g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t);
+  };
+  const whoosh = () => { if (ctx && !muted) { const t = ctx.currentTime; noise(t, .5, 700, 'bandpass', .6); } };
+  const splatSnd = () => { if (ctx && !muted) { const t = ctx.currentTime; noise(t, .35, 400, 'lowpass', 2.2); noise(t + .02, .5, 1600, 'bandpass', .5); } };
+
+  const throwCake = () => {
+    if (busy) return; busy = true;
+    hint.style.opacity = 0;
+    body.classList.remove('throw'); void body.offsetWidth; body.classList.add('throw');
+    if (calm) { splat.classList.add('on'); splatSnd(); setTimeout(reset, 1800); return; }
+    const r = document.getElementById('cakeImg').getBoundingClientRect();
+    const fly = document.createElement('img');
+    fly.src = 'img/cake.webp'; fly.className = 'flying'; fly.alt = '';
+    Object.assign(fly.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.appendChild(fly);
+    document.getElementById('base').setAttribute('href', 'img/cat.webp');
+    const dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+    whoosh();
+    fly.animate([
+      { transform: 'translate(0,0) rotate(0) scale(1)' },
+      { transform: 'translate(8px,6px) rotate(6deg) scale(.96)', offset: .25 },
+      { transform: `translate(${dx * .6}px,${dy * .6 - 40}px) rotate(-14deg) scale(2.2)`, offset: .7 },
+      { transform: `translate(${dx}px,${dy}px) rotate(-22deg) scale(5)` }
+    ], { duration: 700, easing: 'cubic-bezier(.5,0,.8,.6)', fill: 'forwards' }).onfinish = () => {
+      fly.remove();
+      splat.classList.remove('slide'); splat.classList.add('on'); splatSnd();
+      if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+      setTimeout(() => splat.classList.add('slide'), 1900);
+      setTimeout(reset, 3600);
+    };
+  };
+  const reset = () => {
+    splat.classList.remove('on', 'slide');
+    document.getElementById('base').setAttribute('href', 'img/catcake.webp');
+    hint.style.opacity = 1; busy = false;
+  };
+  cake.addEventListener('click', throwCake);
+
+  document.getElementById('openBtn').addEventListener('click', () => {
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) { ctx = null; }
+    body.classList.add('open');
+    setTimeout(throwCake, 1800);
+  }, { once: true });
+  muteBtn.addEventListener('click', () => {
+    muted = !muted; muteBtn.textContent = muted ? 'sonido: no' : 'sonido: sí';
+    muteBtn.setAttribute('aria-pressed', String(muted)); if (!muted && ctx) ctx.resume().catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
