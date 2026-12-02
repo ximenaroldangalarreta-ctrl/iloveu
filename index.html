@@ -216,7 +216,7 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
       w.style.setProperty('--dl', (i * .55) + 's');
       w.setAttribute('aria-label', d === 'z' ? 'Puerta grande: abrir sorpresa' : 'Puertita: abrir sorpresa');
     });
-    document.getElementById('hint').textContent = opened.length >= ws.length ? 'puedes volver a abrirlas cuando quieras' : 'toca una puertita';
+    document.getElementById('hint').textContent = 'toca una puertita';
   };
   const toast = document.getElementById('toast');
   let tt;
@@ -230,19 +230,16 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
     sheet.classList.add('on');
     document.getElementById('back').focus();
   };
-  document.getElementById('back').addEventListener('click', () => { sheet.classList.remove('on'); sheet.innerHTML = ''; });
+  document.getElementById('back').addEventListener('click', () => {
+    sheet.classList.remove('on'); sheet.innerHTML = '';
+    // si ya abrió todas, se vuelven a cerrar
+    if (opened.length >= ws.length) setTimeout(() => { opened = []; save(); paint(); }, 450);
+  });
 
   const tap = w => {
     const d = w.dataset.day;
     if (!opened.includes(d)) { opened.push(d); save(); }
     paint();
-  document.getElementById('openBtn').addEventListener('click', () => {
-    try { window.__audioCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__audioCtx.resume(); } catch (e) {}
-    document.body.classList.add('open');
-    // precargar las sorpresas para que abran completas
-    ['dias/img/pug.webp', 'dias/img/catcake.webp', 'dias/img/cat.webp', 'dias/img/cake.webp', 'dias/img/cupcake.webp'].forEach(src => { const i = new Image(); i.src = src; });
-    ['dias/02.html', 'dias/03.html', 'dias/04.html', 'dias/09.html'].forEach(href => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l); });
-  }, { once: true });
     setTimeout(() => show(d), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
   };
   ws.forEach(w => {
@@ -250,6 +247,7 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
     w.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(w); } });
   });
 
+  if (opened.length >= ws.length) { opened = []; save(); }
   paint();
   document.getElementById('openBtn').addEventListener('click', () => {
     try { window.__audioCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__audioCtx.resume(); } catch (e) {}
