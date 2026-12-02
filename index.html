@@ -222,7 +222,7 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
   const sheet = document.getElementById('sheet');
   const show = d => {
     const src = DAYS[d];
-    sheet.innerHTML = src ? `<iframe src="${src}" title="Sorpresa" allow="autoplay; microphone"></iframe>`
+    sheet.innerHTML = src ? `<iframe src="${src}" title="Sorpresa" allow="autoplay"></iframe>`
       : `<div class="soon">sorpresa en camino</div>`;
     sheet.classList.add('on');
     document.getElementById('back').focus();
