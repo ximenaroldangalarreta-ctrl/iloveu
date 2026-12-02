@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Puertitas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap">
 <style>
 /* VOICE: tierno, juguetón, de regalo
    IDEA: una casita de jengibre rosada que es un calendario de adviento: cada ventana es un día
@@ -236,6 +239,9 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
   document.getElementById('openBtn').addEventListener('click', () => {
     try { window.__audioCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__audioCtx.resume(); } catch (e) {}
     document.body.classList.add('open');
+    // precargar las sorpresas para que abran completas
+    ['dias/img/pug.webp', 'dias/img/catcake.webp', 'dias/img/cat.webp', 'dias/img/cake.webp', 'dias/img/cupcake.webp'].forEach(src => { const i = new Image(); i.src = src; });
+    ['dias/02.html', 'dias/03.html', 'dias/04.html', 'dias/09.html'].forEach(href => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l); });
   }, { once: true });
     setTimeout(() => show(d), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650);
   };
@@ -248,6 +254,9 @@ svg.house{display:block;width:100%;height:auto;overflow:visible}
   document.getElementById('openBtn').addEventListener('click', () => {
     try { window.__audioCtx = new (window.AudioContext || window.webkitAudioContext)(); window.__audioCtx.resume(); } catch (e) {}
     document.body.classList.add('open');
+    // precargar las sorpresas para que abran completas
+    ['dias/img/pug.webp', 'dias/img/catcake.webp', 'dias/img/cat.webp', 'dias/img/cake.webp', 'dias/img/cupcake.webp'].forEach(src => { const i = new Image(); i.src = src; });
+    ['dias/02.html', 'dias/03.html', 'dias/04.html', 'dias/09.html'].forEach(href => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l); });
   }, { once: true });
 
   // nieve

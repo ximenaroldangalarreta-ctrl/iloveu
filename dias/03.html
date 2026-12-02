@@ -52,6 +52,7 @@ body{margin:0;background:#fff;color:var(--ink);font:18px/1.4 "MiLetra",system-ui
   .env button,.clk svg{animation:none}.flyer{display:none}
 }
 .embed .cover{display:none}
+.embed body:not(.open) .stage{visibility:hidden}
 </style>
 </head>
 <body>
@@ -148,7 +149,15 @@ body{margin:0;background:#fff;color:var(--ink);font:18px/1.4 "MiLetra",system-ui
     muted = !muted; muteBtn.textContent = muted ? 'sonido: no' : 'sonido: sí';
     muteBtn.setAttribute('aria-pressed', String(muted)); if (!muted && ctx) ctx.resume().catch(() => {});
   });
-  if (document.documentElement.classList.contains('embed')) document.getElementById('openBtn').click();
+  const ready = Promise.race([
+    Promise.all([
+      ...['img/pug.webp'].map(src => { const i = new Image(); i.src = src; return (i.decode ? i.decode() : Promise.resolve()).catch(() => {}); }),
+      ...['700 100px Fredoka', '400 40px MiLetra'].map(ft => document.fonts ? document.fonts.load(ft).catch(() => {}) : 0),
+      document.fonts ? document.fonts.ready : 0
+    ]),
+    new Promise(r => setTimeout(r, 3500))
+  ]);
+  if (document.documentElement.classList.contains('embed')) ready.then(() => document.getElementById('openBtn').click());
 }
 </script>
 </body>

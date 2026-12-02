@@ -75,6 +75,7 @@ h1 span:nth-child(2){transform:rotate(-2deg)}h1 span:nth-child(3){transform:rota
 .done .again{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.flame,.fi,.halo,.env button,.clk svg,.yell h1 span,.hb p span+span{animation:none}.party .cake{animation:none}}
 .embed .cover{display:none}
+.embed body:not(.open) .stage{visibility:hidden}
 </style>
 </head>
 <body>
@@ -249,7 +250,15 @@ h1 span:nth-child(2){transform:rotate(-2deg)}h1 span:nth-child(3){transform:rota
     muted = !muted; muteBtn.textContent = muted ? 'sonido: no' : 'sonido: sí';
     muteBtn.setAttribute('aria-pressed', String(muted)); if (!muted && ctx) ctx.resume().catch(() => {});
   });
-  if (document.documentElement.classList.contains('embed')) document.getElementById('openBtn').click();
+  const ready = Promise.race([
+    Promise.all([
+      ...['img/cupcake.webp'].map(src => { const i = new Image(); i.src = src; return (i.decode ? i.decode() : Promise.resolve()).catch(() => {}); }),
+      ...['400 40px MiLetra'].map(ft => document.fonts ? document.fonts.load(ft).catch(() => {}) : 0),
+      document.fonts ? document.fonts.ready : 0
+    ]),
+    new Promise(r => setTimeout(r, 3500))
+  ]);
+  if (document.documentElement.classList.contains('embed')) ready.then(() => document.getElementById('openBtn').click());
 }
 </script>
 </body>
